@@ -44,7 +44,7 @@ public final class MainActivity extends Activity {
   w.setAllowFileAccess(false);w.setAllowContentAccess(true);
   w.setJavaScriptCanOpenWindowsAutomatically(false);
   w.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-  w.setUserAgentString(w.getUserAgentString()+" ASORA-Android-STAGING/0.2");
+  w.setUserAgentString(w.getUserAgentString()+" ASORA-Android-STAGING/0.3");
   CookieManager.getInstance().setAcceptCookie(true);
   CookieManager.getInstance().setAcceptThirdPartyCookies(web,false);
   downloads=new DownloadBridge(this);

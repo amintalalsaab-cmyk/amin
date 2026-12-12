@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
  <uses-permission android:name="android.permission.INTERNET" />
  <queries><intent><action android:name="android.media.action.IMAGE_CAPTURE" /></intent></queries>
- <application android:label="ASORA Beta 0.2" android:icon="@drawable/ic_asora"
+ <application android:label="ASORA Beta 0.3" android:icon="@drawable/ic_asora"
   android:roundIcon="@drawable/ic_asora" android:usesCleartextTraffic="false"
   android:allowBackup="false" android:supportsRtl="true"
   android:theme="@android:style/Theme.Material.Light.NoActionBar">
