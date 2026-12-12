@@ -44,10 +44,10 @@ public final class MainActivity extends Activity {
   w.setAllowFileAccess(false);w.setAllowContentAccess(true);
   w.setJavaScriptCanOpenWindowsAutomatically(false);
   w.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-  w.setUserAgentString(w.getUserAgentString()+" ASORA-Android-STAGING/0.1");
+  w.setUserAgentString(w.getUserAgentString()+" ASORA-Android-STAGING/0.2");
   CookieManager.getInstance().setAcceptCookie(true);
   CookieManager.getInstance().setAcceptThirdPartyCookies(web,false);
-  downloads=new DownloadBridge(getApplicationContext());
+  downloads=new DownloadBridge(this);
   web.addJavascriptInterface(downloads,"ASORA_ANDROID");
   web.setWebViewClient(new WebViewClient(){
    @Override public boolean shouldOverrideUrlLoading(WebView view,WebResourceRequest request){

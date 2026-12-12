@@ -1,5 +1,8 @@
 package com.asora.staging;
 
+import android.app.Activity;
+import android.content.ClipData;
+import android.content.Intent;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
@@ -20,6 +23,7 @@ public final class DownloadBridge {
  private static final String MIME="application/vnd.openxmlformats-officedocument.presentationml.presentation";
  private static final long MAX=200L*1024*1024;
  private final Context context;
+ private final Activity activity;
  private final ContentResolver resolver;
  private final Map<String,Transfer> active=new ConcurrentHashMap<>();
  private final Handler ui=new Handler(Looper.getMainLooper());
@@ -27,7 +31,7 @@ public final class DownloadBridge {
   final Uri uri; final OutputStream stream; final long length; long written=0;
   Transfer(Uri u,OutputStream s,long l){uri=u;stream=s;length=l;}
  }
- DownloadBridge(Context c){context=c.getApplicationContext();resolver=context.getContentResolver();}
+ DownloadBridge(Activity host){activity=host;context=host.getApplicationContext();resolver=context.getContentResolver();}
  @JavascriptInterface public synchronized String beginDownload(String filename,String mime,long length) {
   if(filename==null||!filename.startsWith("ASORA_")||!filename.toLowerCase().endsWith(".pptx")
    ||!MIME.equals(mime)||length<1||length>MAX||active.size()>1)return "";
@@ -60,7 +64,24 @@ public final class DownloadBridge {
    if(t.written!=t.length){resolver.delete(t.uri,null,null);return false;}
    ContentValues cv=new ContentValues();cv.put(MediaStore.Downloads.IS_PENDING,0);
    resolver.update(t.uri,cv,null,null);
-   ui.post(()->Toast.makeText(context,"PowerPoint saved in Downloads/ASORA",Toast.LENGTH_LONG).show());
+   // Saved first, then open the native Android share chooser.
+   // The MediaStore content URI grants WhatsApp, email, Bluetooth etc. temporary read access.
+   ui.post(()->{
+    Toast.makeText(context,"PowerPoint saved in Downloads/ASORA",Toast.LENGTH_SHORT).show();
+    if(activity.isFinishing()||activity.isDestroyed())return;
+    try{
+     Intent send=new Intent(Intent.ACTION_SEND);
+     send.setType(MIME);
+     send.putExtra(Intent.EXTRA_STREAM,t.uri);
+     send.setClipData(ClipData.newUri(resolver,"ASORA PowerPoint",t.uri));
+     send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+     Intent chooser=Intent.createChooser(send,"Share ASORA PowerPoint");
+     chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+     activity.startActivity(chooser);
+    }catch(Exception e){
+     Toast.makeText(context,"Report saved. Open Downloads/ASORA to share it manually.",Toast.LENGTH_LONG).show();
+    }
+   });
    return true;
   }catch(Exception e){try{resolver.delete(t.uri,null,null);}catch(Exception ignored){}return false;}
  }
